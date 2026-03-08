@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlobalmedTest — Certified Medical Device Testing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ══════════════════════════════════════════
+       TOKENS
+    ══════════════════════════════════════════ */
+    :root {
+      --ink:          #12110F;
+      --navy:         #0C1B2E;
+      --navy-mid:     #122640;
+      --teal:         #0A7C88;
+      --teal-light:   #11A3B2;
+      --teal-mist:    rgba(10,124,136,0.08);
+      --amber:        #B87218;
+      --amber-btn:    #C97D1A;
+      --amber-hover:  #A86010;
+      --amber-glow:   rgba(200,125,26,0.35);
+      --cream:        #F7F2EA;
+      --cream-dark:   #EDE8DF;
+      --white:        #FFFFFF;
+      --border:       #E0D9CE;
+      --border-dark:  rgba(255,255,255,0.1);
+      --text:         #231F1A;
+      --muted:        #7A7268;
+      --muted-light:  rgba(255,255,255,0.6);
+      --danger:       #B03030;
+
+      --sp-2xs: 4px;
+      --sp-xs:  8px;
+      --sp-sm:  12px;
+      --sp-md:  20px;
+      --sp-lg:  32px;
+      --sp-xl:  48px;
+      --sp-2xl: 80px;
+      --sp-3xl: 120px;
+
+      --r-sm: 4px;
+      --r-md: 8px;
+      --r-lg: 16px;
+      --r-xl: 24px;
+
+      --shadow-card: 0 2px 8px rgba(18,17,15,0.06), 0 8px 32px rgba(18,17,15,0.08);
+      --shadow-lift: 0 8px 24px rgba(18,17,15,0.1), 0 24px 64px rgba(18,17,15,0.12);
+      --shadow-glow: 0 0 0 3px var(--teal-mist);
+
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body:    'Syne', system-ui, sans-serif;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-body);
+      color: var(--text);
+      background: var(--white);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Utility ── */
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 var(--sp-lg); }
+    .container--narrow { max-width: 800px; margin: 0 auto; padding: 0 var(--sp-lg); }
+
+    .label {
+      display: inline-block;
+      font-family: var(--font-body);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: var(--sp-md);
+    }
+    .label--light { color: var(--teal-light); }
+    .label--amber { color: var(--amber-btn); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-body);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 14px 28px;
+      border-radius: var(--r-sm);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-amber {
+      background: var(--amber-btn);
+      color: var(--white);
+    }
+    .btn-amber:hover { background: var(--amber-hover); transform: translateY(-1px); box-shadow: 0 6px 24px var(--amber-glow); }
+    .btn-ghost {
+      background: transparent;
+      color: rgba(255,255,255,0.85);
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.6); }
+    .btn-outline-dark {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline-dark:hover { background: var(--cream); border-color: var(--text); }
+
+    /* ── Scroll reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-d1 { transition-delay: 0.1s; }
+    .reveal-d2 { transition-delay: 0.2s; }
+    .reveal-d3 { transition-delay: 0.3s; }
+    .reveal-d4 { transition-delay: 0.4s; }
+    .reveal-d5 { transition-delay: 0.5s; }
+
+    /* ══════════════════════════════════════════
+       NAV
+    ══════════════════════════════════════════ */
+    .nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+      padding: 0 var(--sp-lg);
+      height: 68px;
+      display: flex; align-items: center; justify-content: space-between;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+    .nav.scrolled {
+      background: var(--navy);
+      box-shadow: 0 1px 0 rgba(255,255,255,0.06), 0 4px 24px rgba(0,0,0,0.3);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: -0.01em;
+    }
+    .nav-logo em { font-style: normal; color: var(--teal-light); }
+    .nav-links {
+      display: flex; align-items: center; gap: var(--sp-xl);
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      cursor: pointer; padding: 4px;
+    }
+    .nav-hamburger span {
+      display: block; width: 22px; height: 2px;
+      background: white; border-radius: 2px;
+      transition: all 0.2s;
+    }
+
+    /* ══════════════════════════════════════════
+       HERO  (V1 — Founder Story)
+    ══════════════════════════════════════════ */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; align-items: center;
+      background: var(--navy);
+      overflow: hidden;
+      padding: 120px 0 80px;
+    }
+
+    /* Geometric background texture */
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 40%, rgba(10,124,136,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 80% at 10% 80%, rgba(200,125,26,0.06) 0%, transparent 50%);
+    }
+    .hero-grid-lines {
+      position: absolute; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+    }
+    /* Large decorative number */
+    .hero-deco {
+      position: absolute;
+      right: -40px; top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-display);
+      font-size: clamp(240px, 28vw, 400px);
+      font-weight: 700;
+      color: rgba(255,255,255,0.025);
+      line-height: 1;
+      user-select: none;
+      pointer-events: none;
+      letter-spacing: -0.04em;
+    }
+
+    .hero-content {
+      position: relative; z-index: 1;
+      max-width: 820px;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase; color: var(--teal-light);
+      margin-bottom: var(--sp-lg);
+    }
+    .hero-eyebrow::before {
+      content: '';
+      display: block; width: 32px; height: 1px;
+      background: var(--teal-light);
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.6rem, 5.5vw, 4.2rem);
+      font-weight: 600;
+      line-height: 1.12;
+      color: var(--white);
+      margin-bottom: var(--sp-lg);
+      letter-spacing: -0.01em;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--teal-light);
+    }
+
+    .hero-sub {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: rgba(255,255,255,0.68);
+      max-width: 560px;
+      margin-bottom: var(--sp-xl);
+      font-weight: 400;
+    }
+
+    .hero-actions {
+      display: flex; gap: var(--sp-md); flex-wrap: wrap;
+      margin-bottom: var(--sp-2xl);
+    }
+
+    .hero-badges {
+      display: flex; flex-wrap: wrap; gap: 10px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--r-sm);
+      font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em;
+      color: rgba(255,255,255,0.8);
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--teal-light);
+      flex-shrink: 0;
+    }
+    .hero-badge:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.25); }
+
+    /* Scroll indicator */
+    .hero-scroll {
+      position: absolute; bottom: 40px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: rgba(255,255,255,0.3);
+      font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase;
+      animation: bobFloat 2.5s ease-in-out infinite;
+    }
+    .hero-scroll-line {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.3), transparent);
+    }
+    @keyframes bobFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* Hero load animation */
+    .hero-content > * {
+      opacity: 0;
+      animation: heroReveal 0.8s ease forwards;
+    }
+    .hero-eyebrow  { animation-delay: 0.1s; }
+    .hero h1       { animation-delay: 0.25s; }
+    .hero-sub      { animation-delay: 0.4s; }
+    .hero-actions  { animation-delay: 0.55s; }
+    .hero-badges   { animation-delay: 0.7s; }
+    @keyframes heroReveal {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ══════════════════════════════════════════
+       COST OF STATUS QUO  (V2 — ROI/Data)
+    ══════════════════════════════════════════ */
+    .cost { background: var(--cream); padding: var(--sp-3xl) 0; }
+
+    .cost-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-md);
+      margin-top: var(--sp-2xl);
+    }
+    .cost-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--danger);
+      border-radius: var(--r-md);
+      padding: var(--sp-xl) var(--sp-lg);
+      transition: box-shadow 0.25s, transform 0.25s;
+    }
+    .cost-card:hover { box-shadow: var(--shadow-lift); transform: translateY(-3px); }
+
+    .cost-number {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 6vw, 5rem);
+      font-weight: 700;
+      color: var(--danger);
+      line-height: 1;
+      margin-bottom: var(--sp-sm);
+      letter-spacing: -0.02em;
+    }
+    .cost-card h3 {
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: var(--sp-xs);
+      line-height: 1.3;
+    }
+    .cost-card p { font-size: 0.85rem; line-height: 1.7; color: var(--muted); }
+
+    .cost-cta-strip {
+      margin-top: var(--sp-xl);
+      background: var(--navy);
+      border-radius: var(--r-md);
+      padding: var(--sp-xl) var(--sp-2xl);
+      display: flex; align-items: center;
+      justify-content: space-between; gap: var(--sp-lg);
+      flex-wrap: wrap;
+    }
+    .cost-cta-text {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+      font-style: italic;
+      color: var(--white);
+      line-height: 1.35;
+      max-width: 560px;
+    }
+    .cost-cta-text strong { font-style: normal; color: var(--teal-light); }
+
+    /* ══════════════════════════════════════════
+       CORE OFFERING  (V1 — Founder Story)
+    ══════════════════════════════════════════ */
+    .offering { padding: var(--sp-3xl) 0; background: var(--white); }
+
+    .offering-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-md);
+      margin-top: var(--sp-2xl);
+    }
+    .offering-card {
+      position: relative;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: var(--sp-xl);
+      overflow: hidden;
+      transition: box-shadow 0.25s, transform 0.25s;
+    }
+    .offering-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(to right, var(--teal), var(--teal-light));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    .offering-card:hover { box-shadow: var(--shadow-lift); transform: translateY(-4px); }
+    .offering-card:hover::before { transform: scaleX(1); }
+
+    .offering-icon {
+      width: 52px; height: 52px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+      margin-bottom: var(--sp-md);
+    }
+    .offering-card h3 {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: var(--sp-sm);
+      letter-spacing: 0.01em;
+    }
+    .offering-standard {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--teal);
+      letter-spacing: 0.05em;
+      margin-bottom: var(--sp-sm);
+    }
+    .offering-card p { font-size: 0.85rem; line-height: 1.75; color: var(--muted); }
+
+    .authority-row {
+      margin-top: var(--sp-2xl);
+      padding: var(--sp-xl);
+      background: var(--navy);
+      border-radius: var(--r-md);
+      display: flex; align-items: center;
+      gap: var(--sp-lg); flex-wrap: wrap;
+    }
+    .authority-intro {
+      font-size: 0.68rem; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      flex-shrink: 0;
+      padding-right: var(--sp-lg);
+      border-right: 1px solid rgba(255,255,255,0.1);
+    }
+    .authority-flags { display: flex; gap: var(--sp-lg); flex-wrap: wrap; align-items: center; }
+    .authority-name {
+      font-size: 0.85rem; font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--teal-light);
+    }
+    .authority-divider {
+      width: 1px; height: 16px;
+      background: rgba(255,255,255,0.15);
+    }
+
+    /* ══════════════════════════════════════════
+       HOW IT WORKS  (V1 — Founder Story)
+    ══════════════════════════════════════════ */
+    .process { padding: var(--sp-3xl) 0; background: var(--cream); }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-md);
+      margin-top: var(--sp-2xl);
+      position: relative;
+    }
+    /* Connecting line */
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 36px;
+      left: calc(100% / 6);
+      width: calc(100% * 2 / 3);
+      height: 1px;
+      background: linear-gradient(to right, var(--teal) 0%, var(--teal-light) 50%, var(--teal) 100%);
+      opacity: 0.4;
+    }
+
+    .step {
+      text-align: center;
+      padding: 0 var(--sp-md);
+      position: relative;
+      z-index: 1;
+    }
+    .step-num {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto var(--sp-lg);
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--teal);
+      box-shadow: 0 0 0 6px var(--cream);
+      transition: all 0.25s;
+    }
+    .step:hover .step-num {
+      background: var(--teal);
+      color: white;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 6px var(--cream), 0 0 0 10px rgba(10,124,136,0.1);
+      transform: scale(1.05);
+    }
+    .step h3 {
+      font-size: 0.95rem; font-weight: 700;
+      color: var(--text);
+      margin-bottom: var(--sp-xs);
+      letter-spacing: 0.01em;
+    }
+    .step p { font-size: 0.85rem; line-height: 1.75; color: var(--muted); }
+
+    /* ══════════════════════════════════════════
+       PRICING  (V2 — ROI/Data)
+    ══════════════════════════════════════════ */
+    .pricing { padding: var(--sp-3xl) 0; background: var(--white); }
+
+    .pricing-intro { max-width: 520px; }
+    .pricing-intro p { font-size: 0.9rem; line-height: 1.75; color: var(--muted); margin-top: var(--sp-sm); }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--sp-md);
+      margin-top: var(--sp-2xl);
+      align-items: start;
+    }
+    .price-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: var(--sp-xl) var(--sp-lg);
+      transition: box-shadow 0.25s, transform 0.25s;
+    }
+    .price-card:hover { box-shadow: var(--shadow-card); transform: translateY(-2px); }
+
+    .price-card--featured {
+      background: var(--navy);
+      border-color: var(--teal);
+      box-shadow: var(--shadow-lift);
+      transform: scale(1.04);
+    }
+    .price-card--featured:hover { transform: scale(1.04) translateY(-2px); }
+
+    .price-badge {
+      display: inline-block;
+      font-size: 0.62rem; font-weight: 800;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 4px 10px;
+      background: var(--amber-btn);
+      color: var(--white);
+      border-radius: 100px;
+      margin-bottom: var(--sp-md);
+    }
+    .price-tier {
+      font-size: 0.75rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: var(--sp-xs);
+    }
+    .price-card--featured .price-tier { color: rgba(255,255,255,0.5); }
+
+    .price-amount {
+      font-family: var(--font-display);
+      font-size: 2.4rem; font-weight: 700;
+      color: var(--ink);
+      line-height: 1; letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .price-card--featured .price-amount { color: var(--teal-light); }
+
+    .price-period {
+      font-size: 0.72rem; color: var(--muted);
+      margin-bottom: var(--sp-lg);
+    }
+    .price-card--featured .price-period { color: rgba(255,255,255,0.4); }
+
+    .price-divider { border: none; border-top: 1px solid var(--border); margin: var(--sp-md) 0; }
+    .price-card--featured .price-divider { border-color: rgba(255,255,255,0.1); }
+
+    .price-features { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-bottom: var(--sp-xl); }
+    .price-feature {
+      font-size: 0.82rem; color: var(--muted);
+      padding-left: 18px; position: relative; line-height: 1.5;
+    }
+    .price-feature::before {
+      content: '–';
+      position: absolute; left: 0;
+      color: var(--teal); font-weight: 700;
+    }
+    .price-card--featured .price-feature { color: rgba(255,255,255,0.65); }
+    .price-card--featured .price-feature::before { color: var(--teal-light); }
+
+    .price-card .btn { width: 100%; justify-content: center; }
+    .price-card--featured .btn-teal {
+      background: var(--teal);
+      color: white;
+    }
+    .price-card--featured .btn-teal:hover { background: var(--teal-light); transform: translateY(-1px); }
+    .btn-teal { background: var(--teal); color: white; }
+    .btn-teal:hover { background: var(--teal-light); transform: translateY(-1px); }
+
+    /* ══════════════════════════════════════════
+       COMPARISON TABLE
+    ══════════════════════════════════════════ */
+    .comparison { padding: var(--sp-3xl) 0; background: var(--cream); }
+
+    .compare-wrap {
+      margin-top: var(--sp-2xl);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    table { width: 100%; border-collapse: collapse; }
+    thead tr { background: var(--navy); }
+    thead th {
+      padding: var(--sp-md) var(--sp-lg);
+      text-align: center;
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.7);
+    }
+    thead th:first-child { text-align: left; }
+    thead th.th-highlight { color: var(--teal-light); }
+
+    tbody tr { border-top: 1px solid var(--border); }
+    tbody tr:hover { background: rgba(10,124,136,0.03); }
+    td {
+      padding: var(--sp-md) var(--sp-lg);
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    td:first-child {
+      text-align: left;
+      font-weight: 600;
+      color: var(--text);
+    }
+    td.td-highlight {
+      background: rgba(10,124,136,0.05);
+    }
+    .check { color: var(--teal); font-size: 1rem; font-weight: 800; }
+    .cross { color: #C8C0B8; font-size: 1rem; }
+    .varies { color: var(--muted); font-size: 0.75rem; font-style: italic; }
+
+    /* ══════════════════════════════════════════
+       ABOUT  (V2 — ROI/Data)
+    ══════════════════════════════════════════ */
+    .about { padding: var(--sp-3xl) 0; background: var(--navy); }
+
+    .about h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 600;
+      color: var(--white);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      max-width: 680px;
+      margin-bottom: var(--sp-lg);
+    }
+    .about-intro {
+      font-size: 0.9rem; line-height: 1.85;
+      color: rgba(255,255,255,0.62);
+      max-width: 680px;
+      margin-bottom: var(--sp-2xl);
+    }
+    .about-intro p { margin-bottom: var(--sp-md); font-size: 0.9rem; }
+
+    /* Credibility bar */
+    .cred-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      margin-bottom: var(--sp-2xl);
+    }
+    .cred-item {
+      background: rgba(255,255,255,0.03);
+      padding: var(--sp-lg) var(--sp-md);
+      text-align: center;
+      transition: background 0.2s;
+    }
+    .cred-item:hover { background: rgba(255,255,255,0.06); }
+    .cred-num {
+      font-family: var(--font-display);
+      font-size: 2.6rem; font-weight: 700;
+      color: var(--teal-light);
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .cred-label {
+      font-size: 0.7rem; line-height: 1.4;
+      color: rgba(255,255,255,0.5);
+      max-width: 120px; margin: 0 auto;
+    }
+
+    /* Team */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-md);
+      margin-bottom: var(--sp-2xl);
+    }
+    .team-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--r-lg);
+      padding: var(--sp-xl);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .team-card:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.15); }
+    .team-initials {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--navy-mid));
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.4rem; font-weight: 600;
+      color: var(--teal-light);
+      margin-bottom: var(--sp-md);
+    }
+    .team-name {
+      font-size: 1rem; font-weight: 700;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .team-role {
+      font-size: 0.68rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--teal-light);
+      margin-bottom: var(--sp-sm);
+    }
+    .team-exp {
+      display: inline-block;
+      font-size: 0.7rem; font-weight: 600;
+      color: rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 100px;
+      padding: 3px 10px;
+      margin-bottom: var(--sp-sm);
+    }
+    .team-card p { font-size: 0.82rem; line-height: 1.7; color: rgba(255,255,255,0.5); }
+
+    /* Mission/Vision */
+    .mv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-md);
+    }
+    .mv-card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--r-lg);
+      padding: var(--sp-xl);
+    }
+    .mv-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.2rem; font-weight: 600;
+      font-style: italic;
+      color: var(--teal-light);
+      margin-bottom: var(--sp-md);
+    }
+    .mv-card p { font-size: 0.875rem; line-height: 1.8; color: rgba(255,255,255,0.6); }
+
+    /* ══════════════════════════════════════════
+       ENQUIRY FORM
+    ══════════════════════════════════════════ */
+    .enquiry { padding: var(--sp-3xl) 0; background: var(--cream); }
+
+    .form-wrapper {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-xl);
+      padding: var(--sp-2xl);
+      box-shadow: var(--shadow-card);
+      margin-top: var(--sp-2xl);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-md);
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text);
+    }
+    input, select, textarea {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      color: var(--text);
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 12px 16px;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      outline: none;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--teal);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(10,124,136,0.1);
+    }
+    input::placeholder, textarea::placeholder { color: #B0A898; }
+    textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+    .form-footer { margin-top: var(--sp-lg); display: flex; align-items: center; gap: var(--sp-md); flex-wrap: wrap; }
+    .form-note { font-size: 0.75rem; color: var(--muted); }
+
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
+    footer { background: var(--navy); padding: var(--sp-2xl) 0 var(--sp-lg); }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: var(--sp-2xl);
+      margin-bottom: var(--sp-xl);
+      padding-bottom: var(--sp-xl);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.3rem; font-weight: 600;
+      color: var(--white);
+      margin-bottom: var(--sp-sm);
+    }
+    .footer-logo em { font-style: normal; color: var(--teal-light); }
+    .footer-desc { font-size: 0.8rem; line-height: 1.8; color: rgba(255,255,255,0.45); }
+    .footer-location { margin-top: var(--sp-md); font-size: 0.75rem; color: rgba(255,255,255,0.3); }
+    .footer-col-head {
+      font-size: 0.65rem; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(255,255,255,0.3);
+      margin-bottom: var(--sp-md);
+    }
+    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-links a { font-size: 0.82rem; color: rgba(255,255,255,0.5); transition: color 0.2s; }
+    .footer-links a:hover { color: var(--white); }
+    .footer-bottom {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: var(--sp-md);
+    }
+    .footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.25); }
+    .footer-legal { display: flex; gap: var(--sp-lg); }
+    .footer-legal a { font-size: 0.75rem; color: rgba(255,255,255,0.35); transition: color 0.2s; }
+    .footer-legal a:hover { color: rgba(255,255,255,0.7); }
+
+    /* ══════════════════════════════════════════
+       SECTION HEADINGS (shared)
+    ══════════════════════════════════════════ */
+    .section-head { margin-bottom: 0; }
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      margin-bottom: var(--sp-sm);
+    }
+    .section-head p {
+      font-size: 0.9rem; line-height: 1.75;
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media (max-width: 1024px) {
+      .pricing-grid { grid-template-columns: 1fr 1fr; }
+      .price-card--featured { transform: none; }
+      .price-card--featured:hover { transform: translateY(-2px); }
+    }
+    @media (max-width: 860px) {
+      .cost-grid { grid-template-columns: 1fr; }
+      .offering-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .steps::before { display: none; }
+      .team-grid { grid-template-columns: 1fr; }
+      .mv-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+      .cred-bar { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+      .nav-hamburger { display: flex; }
+      .authority-row { flex-direction: column; align-items: flex-start; gap: var(--sp-md); }
+      .authority-intro { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.1); padding-right: 0; padding-bottom: var(--sp-md); width: 100%; }
+      .compare-wrap { overflow-x: auto; }
+      table { min-width: 640px; }
+    }
+    @media (max-width: 640px) {
+      .pricing-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .hero-actions { flex-direction: column; align-items: flex-start; }
+      .cost-cta-strip { flex-direction: column; text-align: center; }
+      .cred-bar { grid-template-columns: 1fr 1fr; }
+      .footer-bottom { flex-direction: column; text-align: center; }
+    }
+    @media (max-width: 400px) {
+      .cred-bar { grid-template-columns: 1fr; }
+    }
+
+    /* ══════════════════════════════════════════
+       MOBILE NAV DRAWER
+    ══════════════════════════════════════════ */
+    .nav-drawer {
+      display: none;
+      position: fixed;
+      top: 68px; left: 0; right: 0;
+      background: var(--navy);
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding: var(--sp-lg);
+      z-index: 499;
+      flex-direction: column; gap: var(--sp-md);
+    }
+    .nav-drawer.open { display: flex; }
+    .nav-drawer a {
+      font-size: 0.85rem; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: rgba(255,255,255,0.75);
+      padding: var(--sp-sm) 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: color 0.2s;
+    }
+    .nav-drawer a:hover { color: white; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════ NAV ════════════ -->
+<nav class="nav" id="nav">
+  <div class="nav-logo">Globalmed<em>Test</em></div>
+  <ul class="nav-links">
+    <li><a href="#offering">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#enquiry">Contact</a></li>
+  </ul>
+  <a href="#enquiry" class="btn btn-amber" style="padding: 10px 20px; font-size: 0.7rem;">Submit Enquiry</a>
+  <div class="nav-hamburger" id="hamburger" onclick="toggleDrawer()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="nav-drawer" id="drawer">
+  <a href="#offering" onclick="toggleDrawer()">Services</a>
+  <a href="#process" onclick="toggleDrawer()">Process</a>
+  <a href="#pricing" onclick="toggleDrawer()">Pricing</a>
+  <a href="#about" onclick="toggleDrawer()">About</a>
+  <a href="#enquiry" onclick="toggleDrawer()">Submit Enquiry</a>
+</div>
+
+<!-- ════════════ HERO — V1 Founder Story ════════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-deco">GMT</div>
+  <div class="container">
+    <div class="hero-content">
+      <p class="hero-eyebrow">Certified Medical Device Testing · Chennai, India</p>
+      <h1>Built by engineers who refused to watch great devices die in <em>certification limbo.</em></h1>
+      <p class="hero-sub">GlobalmedTest provides fast-turnaround, globally recognised test reports for medical device manufacturers — so your team can focus on what matters: bringing life-saving technology to market.</p>
+      <div class="hero-actions">
+        <a href="#enquiry" class="btn btn-amber">Submit an Enquiry</a>
+        <a href="#process" class="btn btn-ghost">See How It Works</a>
+      </div>
+      <div class="hero-badges">
+        <div class="hero-badge">US FDA Recognised</div>
+        <div class="hero-badge">Japan PMDA Recognised</div>
+        <div class="hero-badge">China NMPA Recognised</div>
+        <div class="hero-badge">Brazil ANVISA Recognised</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    Scroll
+  </div>
+</section>
+
+<!-- ════════════ COST OF STATUS QUO — V2 ROI/Data ════════════ -->
+<section class="cost" id="cost">
+  <div class="container">
+    <div class="reveal">
+      <span class="label label--amber">The Real Cost of Bad Certification</span>
+      <div class="section-head">
+        <h2>A rejected report isn't an inconvenience.<br>It's a business risk.</h2>
+        <p>Most device manufacturers don't account for certification failure in their go-to-market plan. They should.</p>
+      </div>
+    </div>
+    <div class="cost-grid">
+      <div class="cost-card reveal reveal-d1">
+        <div class="cost-number">4–6</div>
+        <h3>Months lost per rejected submission</h3>
+        <p>A report rejected by a regulatory body means starting the process over. In a typical device company, one rejection cascades into months of delays across the entire product launch.</p>
+      </div>
+      <div class="cost-card reveal reveal-d2">
+        <div class="cost-number">30%</div>
+        <h3>Of engineering time swallowed by compliance</h3>
+        <p>Without a dedicated expert testing partner, your engineers are also compliance officers. Time that should go to product development goes instead to navigating certification bureaucracy.</p>
+      </div>
+      <div class="cost-card reveal reveal-d3">
+        <div class="cost-number">3×</div>
+        <h3>Higher cost of late-stage rework</h3>
+        <p>Catching compliance gaps at the test stage is costly. Catching them after regulatory submission — or after a product launch — is three times more expensive and far more damaging to your timeline.</p>
+      </div>
+    </div>
+    <div class="cost-cta-strip reveal">
+      <p class="cost-cta-text">The question isn't whether you can afford GlobalmedTest. <strong>It's whether you can afford another rejected report.</strong></p>
+      <a href="#enquiry" class="btn btn-amber">Get a Quote in 48 Hours</a>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ CORE OFFERING — V1 Founder Story ════════════ -->
+<section class="offering" id="offering">
+  <div class="container">
+    <div class="reveal">
+      <span class="label">What We Test</span>
+      <div class="section-head">
+        <h2>Every standard you need.<br>Every market you're targeting.</h2>
+        <p>We test medical devices against the international standards required by regulatory bodies across the US, Japan, China, Brazil, and beyond.</p>
+      </div>
+    </div>
+    <div class="offering-grid">
+      <div class="offering-card reveal reveal-d1">
+        <div class="offering-icon">⚕️</div>
+        <div class="offering-standard">IEC 62304</div>
+        <h3>Medical Device Software Lifecycle</h3>
+        <p>Required for any device that contains software — from firmware to full software-as-a-medical-device. The foundational standard for software-driven devices entering global markets.</p>
+      </div>
+      <div class="offering-card reveal reveal-d2">
+        <div class="offering-icon">⚡</div>
+        <div class="offering-standard">IEC 60601</div>
+        <h3>Medical Electrical Equipment Safety</h3>
+        <p>The globally required standard for any powered medical device. Covers safety and essential performance — accepted by regulators in over 100 countries and a prerequisite for market entry.</p>
+      </div>
+      <div class="offering-card reveal reveal-d3">
+        <div class="offering-icon">🔗</div>
+        <div class="offering-standard">IEC 80001</div>
+        <h3>IT Network Risk Management</h3>
+        <p>Application of risk management for IT networks incorporating medical devices. Essential for connected and networked devices — and increasingly scrutinised by regulators worldwide.</p>
+      </div>
+    </div>
+    <div class="authority-row reveal">
+      <div class="authority-intro">Reports accepted by</div>
+      <div class="authority-flags">
+        <span class="authority-name">US FDA</span>
+        <div class="authority-divider"></div>
+        <span class="authority-name">Japan PMDA</span>
+        <div class="authority-divider"></div>
+        <span class="authority-name">China NMPA</span>
+        <div class="authority-divider"></div>
+        <span class="authority-name">Brazil ANVISA</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ HOW IT WORKS — V1 Founder Story ════════════ -->
+<section class="process" id="process">
+  <div class="container">
+    <div class="reveal">
+      <span class="label">The Process</span>
+      <div class="section-head">
+        <h2>Three steps. No surprises.</h2>
+        <p>We've designed a testing process that is transparent, fast, and built to produce reports that regulators accept first time.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step reveal reveal-d1">
+        <div class="step-num">1</div>
+        <h3>Submit Your Enquiry</h3>
+        <p>Tell us about your device, the standards you need tested, and your target markets. We'll respond with a tailored scope and timeline — typically within 48 hours.</p>
+      </div>
+      <div class="step reveal reveal-d2">
+        <div class="step-num">2</div>
+        <h3>We Test, You Build</h3>
+        <p>Our expert engineers take over the testing process. You'll have a dedicated point of contact and full visibility into progress — no chasing required.</p>
+      </div>
+      <div class="step reveal reveal-d3">
+        <div class="step-num">3</div>
+        <h3>Receive Your Report</h3>
+        <p>We deliver a comprehensive, globally recognised test report — ready for submission to regulatory bodies in your target markets. Quality checked. First-time ready.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ PRICING — V2 ROI/Data ════════════ -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="reveal">
+      <span class="label">Transparent Pricing</span>
+      <div class="section-head pricing-intro">
+        <h2>Know the cost before you start. No surprises.</h2>
+        <p>Fixed-price engagements for every scope. All prices in INR, exclusive of applicable taxes.</p>
+      </div>
+    </div>
+    <div class="pricing-grid">
+      <!-- Starter -->
+      <div class="price-card reveal reveal-d1">
+        <div class="price-tier">Starter</div>
+        <div class="price-amount">₹49,000</div>
+        <div class="price-period">per engagement</div>
+        <hr class="price-divider" />
+        <ul class="price-features">
+          <li class="price-feature">Single IEC standard</li>
+          <li class="price-feature">One device class</li>
+          <li class="price-feature">15-day turnaround</li>
+          <li class="price-feature">Full test report + documentation</li>
+          <li class="price-feature">Email support</li>
+        </ul>
+        <a href="#enquiry" class="btn btn-teal">Get Started</a>
+      </div>
+      <!-- Professional — featured -->
+      <div class="price-card price-card--featured reveal reveal-d2">
+        <div class="price-badge">Best ROI</div>
+        <div class="price-tier">Professional</div>
+        <div class="price-amount">₹1,20,000</div>
+        <div class="price-period">per engagement</div>
+        <hr class="price-divider" />
+        <ul class="price-features">
+          <li class="price-feature">Up to 3 IEC standards</li>
+          <li class="price-feature">Up to 2 device classes</li>
+          <li class="price-feature">10-day turnaround</li>
+          <li class="price-feature">Dedicated test engineer</li>
+          <li class="price-feature">Regulatory submission guidance</li>
+          <li class="price-feature">Phone + email support</li>
+        </ul>
+        <a href="#enquiry" class="btn btn-amber">Get Started</a>
+      </div>
+      <!-- Team -->
+      <div class="price-card reveal reveal-d3">
+        <div class="price-tier">Team</div>
+        <div class="price-amount">₹2,80,000</div>
+        <div class="price-period">per engagement</div>
+        <hr class="price-divider" />
+        <ul class="price-features">
+          <li class="price-feature">Full IEC standard suite</li>
+          <li class="price-feature">Up to 5 devices</li>
+          <li class="price-feature">Priority processing</li>
+          <li class="price-feature">Senior test engineer assigned</li>
+          <li class="price-feature">Multi-market report packaging</li>
+          <li class="price-feature">Dedicated account manager</li>
+        </ul>
+        <a href="#enquiry" class="btn btn-teal">Get Started</a>
+      </div>
+      <!-- Enterprise -->
+      <div class="price-card reveal reveal-d4">
+        <div class="price-tier">Enterprise</div>
+        <div class="price-amount">Custom</div>
+        <div class="price-period">tailored to your portfolio</div>
+        <hr class="price-divider" />
+        <ul class="price-features">
+          <li class="price-feature">Unlimited devices</li>
+          <li class="price-feature">Dedicated testing team</li>
+          <li class="price-feature">Guaranteed SLA</li>
+          <li class="price-feature">Annual retainer options</li>
+          <li class="price-feature">On-site support available</li>
+          <li class="price-feature">Strategic regulatory advisory</li>
+        </ul>
+        <a href="#enquiry" class="btn btn-teal">Talk to Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ COMPARISON TABLE ════════════ -->
+<section class="comparison" id="comparison">
+  <div class="container">
+    <div class="reveal">
+      <span class="label">Why GlobalmedTest</span>
+      <div class="section-head">
+        <h2>Not all certification labs are equal.</h2>
+        <p>Here's how we compare against the most common alternatives — on the factors that actually affect your timeline and your regulatory submission.</p>
+      </div>
+    </div>
+    <div class="compare-wrap reveal">
+      <table>
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th class="th-highlight">GlobalmedTest</th>
+            <th>Generic Lab</th>
+            <th>International Firm</th>
+            <th>In-House Team</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>IEC 62304 / 60601 / 80001 deep expertise</td>
+            <td class="td-highlight"><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Reports accepted by US FDA</td>
+            <td class="td-highlight"><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Japan PMDA &amp; China NMPA recognition</td>
+            <td class="td-highlight"><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="varies">Varies</span></td>
+            <td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Brazil ANVISA recognition</td>
+            <td class="td-highlight"><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="varies">Varies</span></td>
+            <td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Fast turnaround (10–15 days)</td>
+            <td class="td-highlight"><span class="check">✓</span></td>
+            <td><span class="varies">Varies</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>Fixed-price, no surprise invoices</td>
+            <td class="td-highlight"><span class="check">✓</span></td>
+            <td><span class="varies">Varies</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="cross">✗</span></td>
+          </tr>
+          <tr>
+            <td>India-based cost efficiency</td>
+            <td class="td-highlight"><span class="check">✓</span></td>
+            <td><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="varies">Varies</span></td>
+          </tr>
+          <tr>
+            <td>Avg. 15+ yrs experience, lead engineers</td>
+            <td class="td-highlight"><span class="check">✓</span></td>
+            <td><span class="cross">✗</span></td>
+            <td><span class="varies">Varies</span></td>
+            <td><span class="cross">✗</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ ABOUT — V2 ROI/Data ════════════ -->
+<section class="about" id="about">
+  <div class="container">
+    <div class="reveal">
+      <span class="label label--light">About GlobalmedTest</span>
+      <h2>60+ combined years. Built to solve the problem from the inside.</h2>
+      <div class="about-intro">
+        <p>The three co-founders of GlobalmedTest didn't build this company because they saw a market opportunity. They built it because they had each spent 20+ years watching talented device makers lose months — and sometimes entire market windows — to a certification system that was too slow, too opaque, and too easy to fail.</p>
+        <p>Three childhood friends, three careers in med-tech, one shared conviction: with the right team and the right process, certification doesn't have to be the bottleneck. GlobalmedTest is the proof.</p>
+      </div>
+    </div>
+
+    <div class="cred-bar reveal">
+      <div class="cred-item">
+        <div class="cred-num">20+</div>
+        <div class="cred-label">Years each founder spent in med-tech</div>
+      </div>
+      <div class="cred-item">
+        <div class="cred-num">10+</div>
+        <div class="cred-label">Specialist test engineers on staff</div>
+      </div>
+      <div class="cred-item">
+        <div class="cred-num">8+</div>
+        <div class="cred-label">Years avg. engineer experience</div>
+      </div>
+      <div class="cred-item">
+        <div class="cred-num">15+</div>
+        <div class="cred-label">Years experience of chief test engineers</div>
+      </div>
+    </div>
+
+    <div class="team-grid">
+      <div class="team-card reveal reveal-d1">
+        <div class="team-initials">EA</div>
+        <div class="team-name">Elango AR</div>
+        <div class="team-role">CEO &amp; Co-founder</div>
+        <div class="team-exp">20+ years in med-tech</div>
+        <p>Led regulatory and quality strategy across the med-tech industry. Elango built GlobalmedTest to eliminate the compliance bottleneck that held back too many excellent devices — and too many excellent engineers.</p>
+      </div>
+      <div class="team-card reveal reveal-d2">
+        <div class="team-initials">SK</div>
+        <div class="team-name">Satishkumar</div>
+        <div class="team-role">CTO &amp; Co-founder</div>
+        <div class="team-exp">20+ years in med-tech</div>
+        <p>Built the technical infrastructure that enables GlobalmedTest to run rigorous, first-time-accurate testing at the speed and precision that modern device manufacturers require.</p>
+      </div>
+      <div class="team-card reveal reveal-d3">
+        <div class="team-initials">JV</div>
+        <div class="team-name">Jeeva</div>
+        <div class="team-role">Head of Operations &amp; Co-founder</div>
+        <div class="team-exp">20+ years in med-tech</div>
+        <p>Runs the operational engine behind every engagement. Jeeva's systems ensure that every report is delivered on time, on scope, and to the standard that regulators require — without exception.</p>
+      </div>
+    </div>
+
+    <div class="mv-grid reveal">
+      <div class="mv-card">
+        <h3>Our Mission</h3>
+        <p>To remove the friction between medical device innovation and global market access — by providing certification testing that is fast, expert-led, and accepted by the world's most demanding regulatory bodies.</p>
+      </div>
+      <div class="mv-card">
+        <h3>Our Vision</h3>
+        <p>A world where the best medical devices reach the patients who need them without months lost to avoidable compliance delays. We believe great engineering deserves a certification partner equal to its ambition.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ ENQUIRY FORM ════════════ -->
+<section class="enquiry" id="enquiry">
+  <div class="container--narrow">
+    <div class="reveal" style="text-align: center; margin-bottom: var(--sp-sm);">
+      <span class="label">Get in Touch</span>
+      <div class="section-head" style="max-width: 100%;">
+        <h2 style="text-align: center; max-width: 100%;">Ready to certify your device?</h2>
+        <p style="max-width: 100%; text-align: center; margin: var(--sp-sm) auto 0;">Submit your enquiry and our team will respond within 48 hours with a tailored scope and fixed-price quote.</p>
+      </div>
+    </div>
+    <div class="form-wrapper reveal">
+      <form>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="f-name">Full Name</label>
+            <input type="text" id="f-name" name="name" placeholder="Your full name" required />
+          </div>
+          <div class="form-group">
+            <label for="f-company">Company Name</label>
+            <input type="text" id="f-company" name="company" placeholder="Your company" required />
+          </div>
+          <div class="form-group">
+            <label for="f-email">Email Address</label>
+            <input type="email" id="f-email" name="email" placeholder="you@company.com" required />
+          </div>
+          <div class="form-group">
+            <label for="f-phone">Phone Number</label>
+            <input type="tel" id="f-phone" name="phone" placeholder="+91 00000 00000" />
+          </div>
+          <div class="form-group">
+            <label for="f-device">Device Type</label>
+            <input type="text" id="f-device" name="device" placeholder="e.g. Patient monitoring system" />
+          </div>
+          <div class="form-group">
+            <label for="f-standards">Standards Required</label>
+            <select id="f-standards" name="standards">
+              <option value="">Select primary standard</option>
+              <option>IEC 62304 — Medical Device Software</option>
+              <option>IEC 60601 — Medical Electrical Equipment</option>
+              <option>IEC 80001 — IT Network Risk Management</option>
+              <option>Multiple standards — I'll describe below</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="f-message">Tell us about your project</label>
+            <textarea id="f-message" name="message" placeholder="Describe your device, target markets, timeline, and any specific requirements…"></textarea>
+          </div>
+        </div>
+        <div class="form-footer">
+          <button type="submit" class="btn btn-amber" style="padding: 14px 32px;">Submit Enquiry</button>
+          <p class="form-note">We respond to all enquiries within 48 business hours. Your information is kept strictly confidential.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════ FOOTER ════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">Globalmed<em>Test</em> Private Limited</div>
+        <p class="footer-desc">Certified medical device testing against IEC 62304, IEC 60601, and IEC 80001. Reports recognised by US FDA, Japan PMDA, China NMPA, and Brazil ANVISA.</p>
+        <p class="footer-location">📍 Chennai, India</p>
+      </div>
+      <div>
+        <div class="footer-col-head">Services</div>
+        <ul class="footer-links">
+          <li><a href="#offering">IEC 62304 Testing</a></li>
+          <li><a href="#offering">IEC 60601 Testing</a></li>
+          <li><a href="#offering">IEC 80001 Testing</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-head">Company</div>
+        <ul class="footer-links">
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#process">How It Works</a></li>
+          <li><a href="#comparison">Why Us</a></li>
+          <li><a href="#enquiry">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p class="footer-copy">© 2024 GlobalmedTest Private Limited. All rights reserved.</p>
+      <div class="footer-legal">
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/privacy">Privacy Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── Nav scroll effect ──
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  }, { passive: true });
+
+  // ── Mobile drawer ──
+  function toggleDrawer() {
+    document.getElementById('drawer').classList.toggle('open');
+  }
+
+  // ── Scroll reveal ──
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach(el => observer.observe(el));
+
+  // ── Form submit (prevent default, show feedback) ──
+  document.querySelector('form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = this.querySelector('button[type="submit"]');
+    btn.textContent = '✓ Enquiry Sent';
+    btn.style.background = '#16A34A';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = 'Submit Enquiry';
+      btn.style.background = '';
+      btn.disabled = false;
+      this.reset();
+    }, 3500);
+  });
+</script>
+</body>
+</html>
